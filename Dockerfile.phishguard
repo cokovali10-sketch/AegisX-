@@ -8,6 +8,7 @@ COPY phishguard /src/phishguard
 # Install runtime + codegen tooling to build proto bindings.
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir grpcio-tools && \
+    mkdir -p /src/proto/gen/python && \
     python -m grpc_tools.protoc --proto_path=/src/proto \
       --python_out=/src/proto/gen/python --grpc_python_out=/src/proto/gen/python \
       /src/proto/aegisx.proto && \
