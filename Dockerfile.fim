@@ -24,8 +24,7 @@ RUN cd /src/zerotrust-fim && \
     cargo build --release $FIM_FEATURES && \
     mkdir -p /out && \
     cp target/release/aegisx-fim /out/aegisx-fim && \
-    cp src/ebpf/execve.bpf.o /out/execve.bpf.o && \
-    cp target/release/libaegis_core.so /out/libaegis_core.so
+    cp src/ebpf/execve.bpf.o /out/execve.bpf.o
 
 # Runtime image with only what the FIM needs.
 FROM alpine:3.22
@@ -34,8 +33,6 @@ RUN apk add --no-cache libgcc sqlite-libs inotify-tools yara ca-certificates && 
 WORKDIR /app
 COPY --from=build /out/aegisx-fim /app/aegisx-fim
 COPY --from=build /out/execve.bpf.o /opt/aegisx/execve.bpf.o
-COPY --from=build /out/libaegis_core.so /usr/lib/libaegis_core.so
-COPY zerotrust-fim/include/aegis_core.h /usr/include/aegis_core.h
 
 # /proc must be visible for anomaly + exec-fallback scans; /sys/kernel/tracing
 # and /sys/kernel/debug are needed for eBPF tracepoint attachment. The runtime
