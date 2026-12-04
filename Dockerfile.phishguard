@@ -16,11 +16,14 @@ RUN pip install --no-cache-dir --upgrade pip && \
 
 FROM python:3.12-slim
 WORKDIR /app
-ENV PYTHONUNBUFFERED=1 PYTHONPATH=/app:/app/proto/gen/python
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app/phishguard:/app/proto/gen/python
 
-# Re-run dependency install in the slim runtime for a clean image.
+# Reuse the dependency tree and generated bindings from the build stage.
 COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY . /app
+COPY --from=build /src/proto/gen /app/proto/gen
+COPY phishguard /app/phishguard
+COPY proto/aegisx.proto /app/proto/aegisx.proto
 
 EXPOSE 8080 50051
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \

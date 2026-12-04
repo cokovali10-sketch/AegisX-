@@ -31,8 +31,11 @@ env_logger = "0.11"
 rayon = "1.10"
 # Optional in-kernel execve interceptor (src/ebpf). Requires kernel BPF
 # support; when disabled (default) the daemon falls back to a /proc poller.
-aya = { version = "0.12", optional = true }
+aya = { version = "=0.12.0", optional = true }
 aya-log = { version = "=0.2.0", optional = true }
+# aya-log 0.2.0 predates the Ipv4/Ipv6 argument variants; keep the shared
+# protocol crate at the version its match arms understand.
+aya-log-common = { version = "=0.1.14", optional = true }
 # Optional YARA in-memory process scanning (src/memscan). Requires the system
 # libyara (`libyara-dev` in the container image).
 yara = { version = "0.13", optional = true }
@@ -42,7 +45,7 @@ default = []
 # Enables the C ABI surface (aegis_core.h) for C/C++ / language-FFI callers.
 ffi = []
 # Enables the aya-based sys_enter_execve tracepoint interceptor.
-ebpf = ["dep:aya", "dep:aya-log"]
+ebpf = ["dep:aya", "dep:aya-log", "dep:aya-log-common"]
 # Enables the YARA process-memory scanner (requires system libyara).
 yara = ["dep:yara"]
 

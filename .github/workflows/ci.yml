@@ -121,7 +121,6 @@ jobs:
 
       - name: Health check
         run: |
-          docker compose up -d
-          sleep 10
+          docker compose up -d --wait --wait-timeout 180
           curl -f http://localhost:8080/health || (docker compose logs && exit 1)
           docker compose down
