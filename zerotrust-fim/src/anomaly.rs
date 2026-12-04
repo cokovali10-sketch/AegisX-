@@ -84,7 +84,7 @@ pub fn poll(prior: &mut PriorState) -> Vec<Anomaly> {
                 out.push(Anomaly {
                     pid,
                     exe: exe.clone().unwrap_or_else(|| "unknown".into()),
-                    cmdline,
+                    cmdline: cmdline.clone(),
                     real_uid: ru,
                     effective_uid: eu,
                     real_gid: rg,
@@ -130,7 +130,10 @@ fn resolve_exe(proc: &PathBuf) -> Option<String> {
 }
 
 fn read_uids(proc: &PathBuf) -> (Option<u64>, Option<u64>, Option<u64>, Option<u64>) {
-    let status = std::fs::read_to_string(proc.join("status")).ok()?;
+    let status = match std::fs::read_to_string(proc.join("status")) {
+        Ok(s) => s,
+        Err(_) => return (None, None, None, None),
+    };
     let mut uid = None;
     let mut gid = None;
     for line in status.lines() {

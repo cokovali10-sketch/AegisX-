@@ -102,6 +102,8 @@ jobs:
 
       - name: Set up buf
         uses: bufbuild/buf-setup-action@v1
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Lint proto
         run: buf lint

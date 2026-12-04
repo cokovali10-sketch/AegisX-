@@ -43,14 +43,13 @@ struct exec_event {
     __u8 argv[ARGV_LEN];
 };
 
-// Classic (non-BTF) map definition; aya parses this from the "maps" section
-// without requiring BTF. 1 << 18 = 256 KiB ring buffer.
-struct bpf_map_def SEC("maps") exec_events = {
-    .type = BPF_MAP_TYPE_RINGBUF,
-    .key_size = 0,
-    .value_size = 0,
-    .max_entries = 1 << 18,
-};
+// BTF-defined map (libbpf >= 0.7 removed `struct bpf_map_def` from its
+// headers). 1 << 18 = 256 KiB ring buffer. aya reads the BTF metadata and
+// falls back to the legacy "maps" section when the object carries one.
+struct {
+    __uint(type, BPF_MAP_TYPE_RINGBUF);
+    __uint(max_entries, 1 << 18);
+} exec_events SEC(".maps");
 
 // Layout of the sys_enter_execve tracepoint context. See
 // /sys/kernel/debug/tracing/events/syscalls/sys_enter_execve/format. On all

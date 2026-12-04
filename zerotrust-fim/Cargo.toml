@@ -32,7 +32,7 @@ rayon = "1.10"
 # Optional in-kernel execve interceptor (src/ebpf). Requires kernel BPF
 # support; when disabled (default) the daemon falls back to a /proc poller.
 aya = { version = "0.12", optional = true }
-aya-log = { version = "0.2", optional = true }
+aya-log = { version = "=0.2.0", optional = true }
 # Optional YARA in-memory process scanning (src/memscan). Requires the system
 # libyara (`libyara-dev` in the container image).
 yara = { version = "0.13", optional = true }

@@ -37,7 +37,7 @@ def _ip_enc(ip: str) -> float:
         parts = [int(p) for p in str(ip).split(".")]
         if len(parts) != CONST_4:
             return 0.0
-        return parts[0] * 1000000 + parts[1] * CONST_1000 + parts[2] + parts[CONST_3] / CONST_1000
+        return parts[0] * 1000000 + parts[1] * CONST_1000 + parts[2] + parts[3] / CONST_1000
     except (TypeError, ValueError):
         return 0.0
 
@@ -121,7 +121,7 @@ class AnomalyDetector:
             raw = float(self._model.score_samples(x)[0])
             anomaly = raw < -0.15
             score = 1.0 / (1.0 + math.exp(-raw * 2.0))
-            return anomaly, round(score, CONST_4)
+            return anomaly, round(score, 4)
         except Exception as exc:
             logger.debug("isolation forest scoring failed: %s", exc)
             return False, 0.0
@@ -163,7 +163,7 @@ class AnomalyDetector:
             max_z = max(max_z, z)
         anomaly = max_z >= 2.5
         score = max(0.0, min(1.0, max_z / CONST_5))
-        return anomaly, round(score, CONST_4)
+        return anomaly, round(score, 4)
 
     # ------------------------------------------------------------------- public
     def analyze(self, feats: dict) -> dict:

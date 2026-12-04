@@ -10,7 +10,7 @@
 //! so that filesystem webs can never deadlock on the DB lock.
 
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use dashmap::DashMap;
 use rusqlite::{Connection, params};
@@ -28,7 +28,9 @@ pub struct BaselineEntry {
 }
 
 pub struct BaselineStore {
-    conn: Connection,
+    /// SQLite is not `Sync`; the mutex makes the store safe to share between
+    /// the watcher worker and the main thread.
+    conn: Mutex<Connection>,
     mem: DashMap<String, BaselineEntry>,
 }
 
@@ -80,7 +82,10 @@ impl BaselineStore {
                 );
             }
         }
-        Ok(Self { conn, mem })
+        Ok(Self {
+            conn: Mutex::new(conn),
+            mem,
+        })
     }
 
     /// Recursively scan `root`, hashing every regular file and upserting it to
@@ -173,7 +178,11 @@ impl BaselineStore {
     }
 
     fn persist(&self, path: &str, e: &BaselineEntry) {
-        let res = self.conn.execute(
+        let conn = self
+            .conn
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let res = conn.execute(
             "INSERT INTO baseline(path, digest, size, modified, mode, seen_at)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)
              ON CONFLICT(path) DO UPDATE SET
@@ -208,9 +217,11 @@ impl BaselineStore {
     /// Remove all entries under `path` and their DB rows (used on DELETE).
     pub fn remove(&self, path: &str) {
         self.mem.remove(path);
-        let _ = self
+        let conn = self
             .conn
-            .execute("DELETE FROM baseline WHERE path = ?1", params![path]);
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let _ = conn.execute("DELETE FROM baseline WHERE path = ?1", params![path]);
     }
 
     pub fn len(&self) -> usize {
