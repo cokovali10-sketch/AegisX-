@@ -6,7 +6,6 @@
 **/.gradle
 **/.kotlin
 **/.idea
-proto/gen
 *.db
 *.log
 .git

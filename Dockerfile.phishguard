@@ -2,16 +2,12 @@
 FROM python:3.12-slim AS build
 
 WORKDIR /src
-COPY proto /src/proto
 COPY phishguard /src/phishguard
 
-# Install runtime + codegen tooling to build proto bindings.
+# Install the pinned runtime + codegen tooling once; the generated Python
+# bindings under proto/gen are committed and match protobuf==7.35.1 exactly,
+# so the image reuses them instead of regenerating with a different protoc.
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir grpcio-tools && \
-    mkdir -p /src/proto/gen/python && \
-    python -m grpc_tools.protoc --proto_path=/src/proto \
-      --python_out=/src/proto/gen/python --grpc_python_out=/src/proto/gen/python \
-      /src/proto/aegisx.proto && \
     pip install --no-cache-dir -r /src/phishguard/requirements.txt
 
 FROM python:3.12-slim
@@ -19,11 +15,10 @@ WORKDIR /app
 ENV PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/phishguard:/app/proto/gen/python
 
-# Reuse the dependency tree and generated bindings from the build stage.
+# Reuse the dependency tree from the build stage.
 COPY --from=build /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
-COPY --from=build /src/proto/gen /app/proto/gen
+COPY proto /app/proto
 COPY phishguard /app/phishguard
-COPY proto/aegisx.proto /app/proto/aegisx.proto
 
 EXPOSE 8080 50051
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \
